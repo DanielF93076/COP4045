@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+    <head>
+        <title>Comment Board</title>
+        <style>
+            body { font-family: sans-serif; margin: 30px auto; max-width: 800px; }
+            table { border-collapse: collapse; width: 100%; }
+            th, td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; }
+            th { background: #e8eef5; }
+            form { margin-bottom: 20px; }
+            .tag { color: #1a5fb4; }
+        </style>
+    </head>
+    <body>
+        <h1>Comment Board</h1>
+
+        {% if not searching %}
+        <h2>Add a comment</h2>
+        <form method="post" action="{{ url_for('index') }}">
+            <label for="comment">Comment:</label><br/>
+            <textarea id="comment" name="comment" rows="3" cols="60" required></textarea><br/>
+            <label for="hashtags">Hashtags:</label>
+            <input type="text" id="hashtags" name="hashtags" placeholder="#NBA,#Heat" size="30">
+            <input type="submit" value="Post comment">
+        </form>
+        {% endif %}
+
+        <h2>Search comments</h2>
+        <form method="get" action="{{ url_for('search') }}">
+            <label for="author">Author:</label>
+            <input type="text" id="author" name="author" value="{{ author }}">
+            <label for="terms">Words and hashtags:</label>
+            <input type="text" id="terms" name="terms" value="{{ terms }}" placeholder="game #NBA">
+            <input type="submit" value="Search">
+        </form>
+
+        {% if searching %}
+        <h2>Search results ({{ comments | length }})</h2>
+        {% else %}
+        <h2>All comments ({{ comments | length }})</h2>
+        {% endif %}
+
+        <table>
+            <tr>
+                <th>Author</th>
+                <th>Date and time</th>
+                <th>Comment</th>
+                <th>Hashtags</th>
+            </tr>
+            {% for who, when, tags, text in comments %}
+            <tr>
+                <td>{{ who }}</td>
+                <td>{{ when }}</td>
+                <td>{{ text }}</td>
+                <td class="tag">{{ tags.replace(',', ' ') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No comments.</td></tr>
+            {% endfor %}
+        </table>
+
+        <p>
+            You are <b>{{ username }}</b>.
+            <a href="{{ url_for('logout') }}">Change name</a>
+            {% if searching %}| <a href="{{ url_for('index') }}">Back to all comments</a>{% endif %}
+        </p>
+    </body>
+</html>
